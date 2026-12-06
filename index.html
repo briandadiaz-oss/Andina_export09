@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de exportación · Andina Export</title>
+<style>
+  /* ===== Colores de la marca ===== */
+  :root {
+    --verde: #2F5D3A;
+    --terracota: #C0683A;
+    --crema: #F3EAD8;
+    --cafe: #3B2A20;
+    --blanco: #FFFCF6;
+    --borde: #D9CBB0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--crema);
+    color: var(--cafe);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  /* ===== Encabezado ===== */
+  header {
+    background: var(--verde);
+    color: var(--crema);
+    padding: 22px 20px 20px;
+    border-bottom: 6px solid var(--terracota);
+  }
+  header h1 {
+    margin: 0;
+    max-width: 560px;
+    margin-inline: auto;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  header p {
+    margin: 6px auto 0;
+    max-width: 560px;
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 22px 20px 12px;
+  }
+
+  /* ===== Formulario ===== */
+  label, .etiqueta {
+    display: block;
+    font-weight: 700;
+    margin: 20px 0 8px;
+  }
+  label:first-child { margin-top: 0; }
+
+  select, input[type="number"] {
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: var(--cafe);
+    background: var(--blanco);
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible,
+  .opcion input:focus-visible + span {
+    outline: 3px solid var(--terracota);
+    outline-offset: 2px;
+  }
+
+  .ayuda { margin: 6px 0 0; font-size: 0.9rem; color: #6B5646; }
+
+  .aviso {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: #FBE6DA;
+    border-left: 5px solid var(--terracota);
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .oculto { display: none; }
+
+  /* Opciones FOB / CIF */
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opcion { position: relative; }
+  .opcion input {
+    position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;
+  }
+  .opcion span {
+    display: block;
+    min-height: 64px;
+    padding: 10px 12px;
+    text-align: center;
+    background: var(--blanco);
+    border: 2px solid var(--borde);
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .opcion small { display: block; font-weight: 400; font-size: 0.82rem; }
+  .opcion input:checked + span {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: var(--crema);
+  }
+
+  /* ===== Botones ===== */
+  button {
+    width: 100%;
+    min-height: 60px;
+    margin-top: 22px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  #btnCalcular { background: var(--terracota); color: #fff; }
+  #btnCalcular:active { background: #A9562C; }
+  #btnWhatsapp { background: var(--verde); color: var(--crema); margin-top: 16px; }
+  #btnWhatsapp:active { background: #244A2E; }
+
+  /* ===== Resultado ===== */
+  #resultado {
+    margin-top: 26px;
+    background: var(--blanco);
+    border: 2px solid var(--borde);
+    border-radius: 12px;
+    padding: 6px 18px 18px;
+  }
+  #resultado h2 {
+    margin: 14px 0 4px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+  }
+  .fila {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .fila span:last-child { font-weight: 700; text-align: right; white-space: nowrap; }
+  .fila .nota { display: block; font-size: 0.82rem; font-weight: 400; color: #6B5646; }
+  .descuento span:last-child { color: var(--verde); }
+  .total {
+    border-bottom: 0;
+    padding-top: 16px;
+    font-size: 1.25rem;
+  }
+  .total span:last-child { color: var(--verde); font-size: 1.5rem; }
+
+  /* ===== Pie ===== */
+  footer {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 20px 36px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #6B5646;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Andina Export · Del Ande a tu taza</h1>
+  <p>Cotizador de exportación: tu precio referencial en menos de un minuto.</p>
+</header>
+
+<main>
+  <label for="producto">Producto</label>
+  <select id="producto"></select>
+
+  <label for="kg">Cantidad (kg)</label>
+  <input id="kg" type="number" inputmode="numeric" min="100" step="1" placeholder="Ejemplo: 500">
+  <p id="avisoKg" class="aviso oculto" role="alert">El pedido mínimo es de 100 kg</p>
+  <p class="ayuda">Pedido mínimo: 100 kg.</p>
+
+  <div class="etiqueta">Condición de entrega</div>
+  <div class="opciones">
+    <label class="opcion">
+      <input type="radio" name="entrega" value="FOB" checked>
+      <span>FOB Callao<small>Precio base</small></span>
+    </label>
+    <label class="opcion">
+      <input type="radio" name="entrega" value="CIF">
+      <span>CIF Hamburgo<small>Incluye flete y seguro</small></span>
+    </label>
+  </div>
+
+  <button id="btnCalcular" type="button">Calcular cotización</button>
+
+  <section id="resultado" class="oculto" aria-live="polite">
+    <h2 id="resProducto"></h2>
+    <div class="fila"><span>Precio por kg<span id="resNotaPrecio" class="nota"></span></span><span id="resPrecio"></span></div>
+    <div class="fila"><span>Subtotal<span id="resNotaSubtotal" class="nota"></span></span><span id="resSubtotal"></span></div>
+    <div class="fila descuento"><span id="resEtiquetaDescuento">Descuento por volumen</span><span id="resDescuento"></span></div>
+    <div class="fila total"><span>Total referencial</span><span id="resTotal"></span></div>
+    <button id="btnWhatsapp" type="button">Pedir cotización formal por WhatsApp</button>
+  </section>
+</main>
+
+<footer>Precios referenciales · Cotización válida por 15 días</footer>
+
+<script>
+  /* ===== Precios (US$ por kg) ===== */
+  /* Para cambiar un precio, edita solo este número */
+  const PRODUCTOS = [
+    { id: "cafe-verde",    nombre: "Café verde orgánico",     precio: 7.80 },
+    { id: "cafe-tostado",  nombre: "Café tostado orgánico",   precio: 14.60 },
+    { id: "quinua-blanca", nombre: "Quinua blanca orgánica",  precio: 3.40 },
+    { id: "quinua-tricolor", nombre: "Quinua tricolor orgánica", precio: 4.90 }
+  ];
+
+  /* Otras reglas del negocio (también se pueden editar aquí) */
+  const PEDIDO_MINIMO_KG = 100;
+  const RECARGO_CIF_POR_KG = 0.45;           // flete y seguro hasta Hamburgo
+  const DESCUENTOS = [                        // de mayor a menor volumen
+    { desdeKg: 5000, porcentaje: 8 },
+    { desdeKg: 1000, porcentaje: 5 }
+  ];
+
+  /* ===== Elementos de la página ===== */
+  const $ = (id) => document.getElementById(id);
+  const selProducto = $("producto");
+  const inputKg = $("kg");
+  const avisoKg = $("avisoKg");
+  const resultado = $("resultado");
+
+  /* Resumen de la última cotización calculada (se usa para WhatsApp) */
+  let ultimaCotizacion = null;
+
+  /* ===== Utilidades ===== */
+
+  // Da formato de dinero: 3900 -> "US$ 3 900,00"
+  function dinero(valor) {
+    const [entero, decimales] = valor.toFixed(2).split(".");
+    const conEspacios = entero.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+    return "US$\u00A0" + conEspacios + "," + decimales;
+  }
+
+  // Redondea a 2 decimales para evitar errores de coma flotante
+  function redondear(valor) {
+    return Math.round((valor + Number.EPSILON) * 100) / 100;
+  }
+
+  // Busca el porcentaje de descuento que corresponde a la cantidad
+  function porcentajeDescuento(kg) {
+    const regla = DESCUENTOS.find((d) => kg >= d.desdeKg);
+    return regla ? regla.porcentaje : 0;
+  }
+
+  /* ===== Llenar la lista de productos con su precio visible ===== */
+  PRODUCTOS.forEach((p) => {
+    const opcion = document.createElement("option");
+    opcion.value = p.id;
+    opcion.textContent = p.nombre + " — " + dinero(p.precio) + " por kg";
+    selProducto.appendChild(opcion);
+  });
+
+  /* ===== Validación de la cantidad ===== */
+  function cantidadValida() {
+    const kg = parseFloat(inputKg.value);
+    const valida = !isNaN(kg) && kg >= PEDIDO_MINIMO_KG;
+    avisoKg.classList.toggle("oculto", valida);
+    if (isNaN(kg)) {
+      avisoKg.textContent = "Escribe la cantidad en kg. El pedido mínimo es de 100 kg";
+    } else {
+      avisoKg.textContent = "El pedido mínimo es de 100 kg";
+    }
+    return valida ? kg : null;
+  }
+
+  /* ===== Calcular la cotización ===== */
+  function calcular() {
+    const kg = cantidadValida();
+    if (kg === null) {
+      resultado.classList.add("oculto");
+      ultimaCotizacion = null;
+      inputKg.focus();
+      return;
+    }
+
+    const producto = PRODUCTOS.find((p) => p.id === selProducto.value);
+    const esCIF = document.querySelector('input[name="entrega"]:checked').value === "CIF";
+
+    // En CIF se suma el flete y seguro al precio por kg
+    const precioKg = redondear(producto.precio + (esCIF ? RECARGO_CIF_POR_KG : 0));
+    const subtotal = redondear(kg * precioKg);
+    const porcentaje = porcentajeDescuento(kg);
+    const descuento = redondear(subtotal * porcentaje / 100);
+    const total = redondear(subtotal - descuento);
+    const condicion = esCIF ? "CIF Hamburgo" : "FOB Callao";
+
+    // Mostrar resultados
+    $("resProducto").textContent = producto.nombre + " · " + condicion;
+    $("resPrecio").textContent = dinero(precioKg);
+    $("resNotaPrecio").textContent = esCIF
+      ? "Incluye " + dinero(RECARGO_CIF_POR_KG) + " de flete y seguro"
+      : "Precio base, sin flete";
+    $("resSubtotal").textContent = dinero(subtotal);
+    $("resNotaSubtotal").textContent = kg.toLocaleString("es-ES") + " kg × " + dinero(precioKg);
+    $("resEtiquetaDescuento").textContent = "Descuento por volumen (" + porcentaje + " %)";
+    $("resDescuento").textContent = descuento > 0 ? "− " + dinero(descuento) : dinero(0);
+    $("resTotal").textContent = dinero(total);
+    resultado.classList.remove("oculto");
+
+    ultimaCotizacion = { producto: producto.nombre, kg, condicion, total };
+    resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* ===== Pedir cotización formal por WhatsApp ===== */
+  function pedirPorWhatsapp() {
+    if (!ultimaCotizacion) return;
+    const c = ultimaCotizacion;
+    const mensaje =
+      "Hola, quisiera una cotización formal de Andina Export.\n" +
+      "Producto: " + c.producto + "\n" +
+      "Cantidad: " + c.kg.toLocaleString("es-ES") + " kg\n" +
+      "Condición de entrega: " + c.condicion + "\n" +
+      "Total referencial: " + dinero(c.total);
+    window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
+  }
+
+  /* Si el comprador cambia un dato, se oculta el resultado anterior
+     para que nunca vea un total que no corresponde a lo que eligió */
+  function limpiarResultado() {
+    resultado.classList.add("oculto");
+    ultimaCotizacion = null;
+  }
+
+  $("btnCalcular").addEventListener("click", calcular);
+  $("btnWhatsapp").addEventListener("click", pedirPorWhatsapp);
+  inputKg.addEventListener("input", () => {
+    limpiarResultado();
+    if (inputKg.value !== "") cantidadValida();
+    else avisoKg.classList.add("oculto");
+  });
+  selProducto.addEventListener("change", limpiarResultado);
+  document.querySelectorAll('input[name="entrega"]').forEach((r) =>
+    r.addEventListener("change", limpiarResultado)
+  );
+</script>
+</body>
+</html>
